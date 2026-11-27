@@ -14,6 +14,7 @@ import {
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { PantallaRuta } from './PantallaRuta.tsx';
+import { Plano } from './Plano.tsx';
 import { ORDEN_IDIOMAS } from './textos-ui.ts';
 import './estilos.css';
 
@@ -47,6 +48,7 @@ function App() {
   const perfil = (q.get('perfil') ?? 'estandar') as Perfil;
   const [idioma, setIdioma] = useState<Idioma>((q.get('idioma') as Idioma) ?? 'es');
 
+  if (q.get('vista') === 'plano') return <Plano />;
   if (!pantalla || !destino) return <Indice />;
 
   const r = planificador.guiar(pantalla, destino, perfil);
@@ -85,6 +87,12 @@ function Indice() {
   return (
     <main class="indice">
       <h1>Pantalla de orientación · escenarios de demostración</h1>
+      <p>
+        <a href="?vista=plano">
+          <strong>Plano completo del hospital</strong>
+        </a>{' '}
+        (para presentaciones: todas las plantas, pantallas y la ruta tramo a tramo).
+      </p>
       <p>Cada enlace abre una pantalla del hospital ficticio con una ruta. Tecla R: repetir la voz.</p>
       <ul>
         {ESCENARIOS.map((e) => {

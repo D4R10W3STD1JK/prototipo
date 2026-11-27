@@ -317,6 +317,143 @@ body {
   padding: 40px;
 }
 
+/* --- Plano completo (solo presentaciones) --- */
+.plano {
+  min-height: 100vh;
+  background: #f3f4f6;
+  padding: 24px 32px;
+  font-size: 18px;
+}
+
+.plano-cabecera h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.plano-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.plano-controles label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.plano-controles select {
+  font: inherit;
+  font-weight: 400;
+  padding: 6px 10px;
+  min-width: 200px;
+}
+
+.plano-controles .plano-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.plano-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 28px;
+  align-items: start;
+}
+
+.plano-planta {
+  margin: 0 0 18px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 16px 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.plano-planta figcaption {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.plano-leyenda {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-size: 16px;
+  color: #374151;
+}
+
+.plano-leyenda .muestra {
+  display: inline-block;
+  width: 28px;
+  height: 14px;
+  vertical-align: middle;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+
+.plano-tramos {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 22px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.plano-tramos h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.plano-tramos ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plano-tramos li {
+  border-left: 6px solid;
+  padding: 4px 0 4px 14px;
+}
+
+.plano-tramos h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plano-tramos p {
+  margin: 4px 0;
+  line-height: 1.4;
+}
+
+.plano-num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 16px;
+}
+
+.plano-aviso {
+  color: #a50016;
+  font-weight: 700;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
