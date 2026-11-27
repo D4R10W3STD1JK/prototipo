@@ -45,7 +45,14 @@ const PAUSA_LECTOR_MS = 2000;
 
 const destino = (id: string): Destino => H.destinos.find((d) => d.id === id)!;
 
-export function Kiosco({ idPantalla }: { idPantalla: string }) {
+export function Kiosco({
+  idPantalla,
+  alCambiarEstado,
+}: {
+  idPantalla: string;
+  /** Aviso del estado actual (lo usa el modelo 3D para devolver la tarjeta). */
+  alCambiarEstado?: (tipo: Estado['tipo']) => void;
+}) {
   const pantalla = H.pantallas.find((p) => p.id === idPantalla);
   const [estado, setEstado] = useState<Estado>({ tipo: 'reposo' });
   const [idioma, setIdioma] = useState<Idioma>('es');
@@ -71,8 +78,10 @@ export function Kiosco({ idPantalla }: { idPantalla: string }) {
     setAviso(null);
     setEstado(e);
   };
+  // Al volver al reposo se olvida todo lo de la persona anterior, también el idioma.
   const reposo = () => {
     setSinEscaleras(false);
+    setIdioma('es');
     irA({ tipo: 'reposo' });
   };
 
@@ -162,6 +171,8 @@ export function Kiosco({ idPantalla }: { idPantalla: string }) {
         return;
       }
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        // Navegación con las teclas físicas: marcar visiblemente el botón elegido.
+        document.body.classList.add('navegacion-teclado');
         const botones = [...document.querySelectorAll<HTMLButtonElement>('.escenario button')];
         if (botones.length === 0) return;
         const i = botones.indexOf(document.activeElement as HTMLButtonElement);
@@ -176,7 +187,10 @@ export function Kiosco({ idPantalla }: { idPantalla: string }) {
 
   // --- Inactividad: avisa a los 30 s y vuelve al reposo a los 45 s ---------------
   useEffect(() => {
-    const tocar = () => setInactivo(0);
+    const tocar = () => {
+      setInactivo(0);
+      document.body.classList.remove('navegacion-teclado');
+    };
     window.addEventListener('pointerdown', tocar);
     const reloj = setInterval(() => setInactivo((s) => s + 1), 1000);
     return () => {
@@ -190,6 +204,7 @@ export function Kiosco({ idPantalla }: { idPantalla: string }) {
     if (inactivo >= FIN_INACTIVIDAD) reposo();
   }, [inactivo]);
   useEffect(() => setInactivo(0), [estado]);
+  useEffect(() => alCambiarEstado?.(estado.tipo), [estado.tipo]);
 
   if (!pantalla) return <p class="error">Pantalla desconocida: {idPantalla}</p>;
   const comun = { hospital: H, pantalla, idioma };

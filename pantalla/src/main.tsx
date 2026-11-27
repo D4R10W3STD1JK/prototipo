@@ -120,7 +120,8 @@ function Indice() {
         <a href="?vista=modelo">
           <strong>Modelo 3D de la pantalla con el lector</strong>
         </a>
-        : medidas reales, persona en silla de ruedas y de pie, cotas de altura.
+        : interactivo y sin servidor. La pantalla funciona, se pulsan los mandos de la repisa y se ve la
+        tarjeta SIP entrar en el lector.
       </p>
       <h2>Estado "Ruta" fijo (sin servidor)</h2>
       <ul>
@@ -137,7 +138,7 @@ function Indice() {
   );
 }
 
-// La demo funciona sin servidor: usa la API en memoria del navegador.
-if (new URLSearchParams(location.search).get('vista') === 'demo') usarBackendLocal();
+// La demo y el modelo 3D funcionan sin servidor: usan la API en memoria del navegador.
+if (['demo', 'modelo'].includes(new URLSearchParams(location.search).get('vista') ?? '')) usarBackendLocal();
 
 render(<App />, document.getElementById('app')!);

@@ -34,7 +34,10 @@ export function hablar(frases: string[], idioma: Idioma): void {
     if (voz) u.voice = voz;
     u.rate = 0.9; // algo más lento de lo normal: lectura fácil
     u.volume = volumen;
-    u.onerror = (e) => console.warn('Síntesis de voz:', e.error);
+    u.onerror = (e) => {
+      // "interrupted" y "canceled" son normales: se corta una frase para decir otra.
+      if (e.error !== 'interrupted' && e.error !== 'canceled') console.warn('Síntesis de voz:', e.error);
+    };
     sintesis.speak(u);
   }
 }

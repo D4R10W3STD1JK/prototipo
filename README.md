@@ -24,8 +24,11 @@ este prototipo es ficticio.
   - `Panel.tsx`: panel de simulación y consola del personal.
   - `Plano.tsx`: plano completo para presentaciones.
   - `Demo.tsx`: demo automática con guion y subtítulos (`?vista=demo`).
-  - `modelo/`: modelo 3D del quiosco con Three.js (`?vista=modelo`), a escala real, con
-    persona en silla de ruedas y de pie, cotas de altura y la interfaz real en la pantalla.
+  - `modelo/`: modelo 3D interactivo del quiosco con Three.js (`?vista=modelo`), a escala
+    real y sin servidor. La pantalla es la app real y se puede tocar; las teclas de la
+    repisa, el volumen y la seta de ayuda se pulsan con un clic, y la tarjeta SIP se ve
+    entrar en el lector (y salir cuando la pantalla vuelve al reposo). Persona en silla
+    de ruedas y de pie, cotas y etiquetas.
   - `PantallaRuta.tsx`: estado "Ruta" (destino, pasos con flecha y pictograma, mapa, botones).
   - `Mapa.tsx`: mapa "usted está aquí" orientado hacia donde mira la persona.
   - `iconos.tsx`: flechas y pictogramas provisionales (se sustituirán por ARASAAC).

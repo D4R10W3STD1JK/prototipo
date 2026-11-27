@@ -13,10 +13,20 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 
-export type ImagenPantalla = 'reposo' | 'ruta' | 'cambio' | 'ayuda';
+/** Mandos físicos que se pueden pulsar en el modelo. */
+export type Mando =
+  | 'repetir'
+  | 'anterior'
+  | 'siguiente'
+  | 'aceptar'
+  | 'volumen_menos'
+  | 'volumen_mas'
+  | 'ayuda'
+  | 'tarjeta';
 export type Persona = 'ninguna' | 'pie' | 'silla';
-export type Vista = 'perspectiva' | 'frente' | 'lateral' | 'silla' | 'pie' | 'repisa';
+export type Vista = 'uso' | 'perspectiva' | 'frente' | 'lateral' | 'silla' | 'pie' | 'repisa';
 
 /** Medidas en metros. */
 export const M = {
@@ -83,7 +93,8 @@ function etiqueta(texto: string, clase = 'etiqueta-3d'): CSS2DObject {
 // ---------------------------------------------------------------------------
 
 export interface ControlEscena {
-  ponerImagen(i: ImagenPantalla): void;
+  /** Anima la tarjeta SIP entrando en el lector (true) o saliendo (false). */
+  moverTarjeta(dentro: boolean): Promise<void>;
   ponerPersona(p: Persona): void;
   verEtiquetas(v: boolean): void;
   verCotas(v: boolean): void;
@@ -91,11 +102,28 @@ export interface ControlEscena {
   destruir(): void;
 }
 
-export function crearEscena(contenedor: HTMLElement): ControlEscena {
+/**
+ * @param pantallaDom la interfaz real de la pantalla (1920×1080 px). Se coloca
+ *   en 3D con CSS3DRenderer, por debajo del lienzo WebGL; el lienzo deja un
+ *   hueco transparente justo donde va la imagen, así que se ve y se toca la
+ *   interfaz de verdad, y lo que haya delante (personas, la tarjeta) la tapa.
+ * @param alPulsar se llama al pulsar un mando físico del modelo.
+ */
+export function crearEscena(
+  contenedor: HTMLElement,
+  pantallaDom: HTMLElement,
+  alPulsar: (m: Mando) => void,
+): ControlEscena {
   const ancho = () => contenedor.clientWidth;
   const alto = () => contenedor.clientHeight;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  // Capa inferior: la interfaz real en 3D. Recibe los eventos del ratón.
+  const renderer3d = new CSS3DRenderer();
+  renderer3d.setSize(ancho(), alto());
+  renderer3d.domElement.className = 'capa-pantalla';
+  contenedor.appendChild(renderer3d.domElement);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(ancho(), alto());
   renderer.shadowMap.enabled = true;
@@ -103,6 +131,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.domElement.className = 'capa-webgl';
   contenedor.appendChild(renderer.domElement);
 
   const etiquetasRenderer = new CSS2DRenderer();
@@ -115,7 +144,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
   escena.fog = new THREE.Fog(0xf4f5f7, 8, 16);
 
   const camara = new THREE.PerspectiveCamera(38, ancho() / alto(), 0.05, 50);
-  const controles = new OrbitControls(camara, etiquetasRenderer.domElement);
+  const controles = new OrbitControls(camara, renderer3d.domElement);
   controles.enableDamping = true;
   controles.maxPolarAngle = Math.PI / 2 - 0.02; // no meterse bajo el suelo
   controles.minDistance = 0.4;
@@ -206,6 +235,8 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     { simbolo: '●', texto: 'ACEPTAR', color: COLOR.verde },
     { simbolo: '− +', texto: 'VOLUMEN', color: COLOR.oscuro },
   ];
+  const pulsables = new Map<THREE.Object3D, Mando>();
+  const ACCIONES_TECLA: Mando[] = ['repetir', 'anterior', 'siguiente', 'aceptar', 'volumen_menos'];
   const teclado = new THREE.Group();
   const placa = caja(0.27, 0.012, 0.1, material(0x9aa1aa, 0.35, 0.8), 0.006);
   placa.position.set(0, 0.006, 0);
@@ -228,6 +259,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     tecla.position.set(x, 0.018, -0.012);
     tecla.castShadow = true;
     teclado.add(tecla);
+    pulsables.set(tecla, ACCIONES_TECLA[i]!);
     // Braille: un punto en relieve por debajo de cada tecla (rotulado simplificado).
     for (let p = 0; p < 3; p++) {
       const punto = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 6), matOscuro);
@@ -275,6 +307,64 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
   lector.add(tapa);
   lector.position.set(0.04, yMandos, zMandos - 0.01);
   quiosco.add(lector);
+  pulsables.set(cuerpoLector, 'tarjeta');
+  pulsables.set(tapa, 'tarjeta');
+
+  // Tarjeta SIP ficticia (formato ID-1: 85,6 × 54 mm). Flota junto al lector
+  // y, al pulsarla, entra por la ranura como en un lector motorizado.
+  const texTarjeta = texturaTexto(
+    (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0047ab';
+      ctx.fillRect(0, 0, w, h * 0.24);
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${h * 0.13}px system-ui, sans-serif`;
+      ctx.fillText('TARJETA SANITARIA · SIP', w * 0.05, h * 0.17);
+      ctx.fillStyle = '#d4a72c';
+      ctx.fillRect(w * 0.08, h * 0.38, w * 0.14, h * 0.2);
+      ctx.fillStyle = '#111';
+      ctx.font = `${h * 0.11}px monospace`;
+      ctx.fillText('1000 0001', w * 0.08, h * 0.78);
+      ctx.fillStyle = '#a50016';
+      ctx.font = `bold ${h * 0.1}px system-ui, sans-serif`;
+      ctx.fillText('FICTICIA · PROTOTIPO', w * 0.42, h * 0.5);
+    },
+    856,
+    540,
+  );
+  const matTarjeta = new THREE.MeshStandardMaterial({ map: texTarjeta, roughness: 0.35 });
+  const matCanto = material(0xe5e7eb, 0.4, 0);
+  const tarjeta = new THREE.Mesh(new THREE.BoxGeometry(0.0856, 0.054, 0.0008), [
+    matCanto,
+    matCanto,
+    matCanto,
+    matCanto,
+    matTarjeta,
+    matCanto,
+  ]);
+  tarjeta.castShadow = true;
+  quiosco.add(tarjeta);
+  pulsables.set(tarjeta, 'tarjeta');
+  // Posiciones clave: flotando delante del lector, en la boca de la ranura y dentro.
+  const yRanura = yMandos + 0.026;
+  const zRanura = zMandos - 0.01 + 0.046;
+  const POS_TARJETA = {
+    fuera: { pos: new THREE.Vector3(0.04, yMandos + 0.13, zRanura + 0.16), giro: -Math.PI / 2 + 0.75 },
+    boca: { pos: new THREE.Vector3(0.04, yRanura, zRanura + 0.027 + 0.006), giro: -Math.PI / 2 },
+    dentro: { pos: new THREE.Vector3(0.04, yRanura, zRanura + 0.027 - 0.034), giro: -Math.PI / 2 },
+  };
+  let tarjetaDentro = false;
+  let animTarjeta: { haciaDentro: boolean; t: number; fin: () => void } | null = null;
+  const colocarTarjeta = (s: number) => {
+    // s: 0 = fuera, 0,55 = en la boca, 1 = dentro.
+    const [a, b, u] =
+      s < 0.55 ? [POS_TARJETA.fuera, POS_TARJETA.boca, s / 0.55] : [POS_TARJETA.boca, POS_TARJETA.dentro, (s - 0.55) / 0.45];
+    const e = u * u * (3 - 2 * u);
+    tarjeta.position.lerpVectors(a.pos, b.pos, e);
+    tarjeta.rotation.set(a.giro + (b.giro - a.giro) * e, 0, 0);
+  };
+  colocarTarjeta(0);
 
   // Toma de auriculares con pictograma táctil.
   const toma = new THREE.Group();
@@ -318,6 +408,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
   seta.position.y = 0.021;
   seta.castShadow = true;
   ayuda.add(seta);
+  pulsables.set(seta, 'ayuda');
   const pictoAyuda = texturaTexto((ctx, w, h) => {
     ctx.fillStyle = '#a50016';
     ctx.beginPath();
@@ -382,21 +473,19 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
   carcasa.position.set(0, (marco.alto * escalaVertical) / 2, -marco.fondo / 2);
   cabezal.add(carcasa);
 
-  const cargador = new THREE.TextureLoader();
-  const texturas: Record<ImagenPantalla, THREE.Texture> = {
-    reposo: cargador.load('modelo/reposo.png'),
-    ruta: cargador.load('modelo/ruta.png'),
-    cambio: cargador.load('modelo/cambio.png'),
-    ayuda: cargador.load('modelo/ayuda.png'),
-  };
-  for (const t of Object.values(texturas)) {
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  }
-  const matImagen = new THREE.MeshBasicMaterial({ map: texturas.ruta, toneMapped: false });
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(imagen.ancho, imagen.alto), matImagen);
+  // Hueco: escribe transparencia en el lienzo para dejar ver la interfaz real.
+  const matHueco = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0, transparent: false, blending: THREE.NoBlending });
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(imagen.ancho, imagen.alto), matHueco);
   panel.position.set(0, (marco.alto * escalaVertical) / 2, 0.0015);
   cabezal.add(panel);
+  // La interfaz real, del mismo tamaño que la imagen de la pantalla de 24".
+  pantallaDom.style.backfaceVisibility = 'hidden';
+  // Que tocar la pantalla no gire la cámara.
+  for (const tipo of ['pointerdown', 'wheel'] as const) pantallaDom.addEventListener(tipo, (e) => e.stopPropagation());
+  const pantalla3d = new CSS3DObject(pantallaDom);
+  pantalla3d.scale.setScalar(imagen.ancho / 1920);
+  pantalla3d.position.copy(panel.position);
+  cabezal.add(pantalla3d);
   // Cristal: reflejo sutil encima de la imagen.
   const cristal = new THREE.Mesh(
     new THREE.PlaneGeometry(imagen.ancho + 0.02, imagen.alto + 0.02),
@@ -522,6 +611,8 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
 
   // --- Vistas -----------------------------------------------------------------------
   const VISTAS: Record<Vista, { pos: [number, number, number]; mira: [number, number, number] }> = {
+    // Como si la persona estuviera delante, con la pantalla y la repisa a la vista.
+    uso: { pos: [0.32, 1.42, M.repisaDelante + 0.85], mira: [0.02, 1.0, 0.3] },
     perspectiva: { pos: [-2.5, 1.9, 3.3], mira: [0, 1.05, 0.2] },
     frente: { pos: [0, 1.15, 3.2], mira: [0, 1.1, 0.2] },
     lateral: { pos: [3.1, 1.1, 0.25], mira: [0, 1.0, 0.25] },
@@ -531,7 +622,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     repisa: { pos: [0.1, 1.25, M.repisaDelante + 0.35], mira: [0.03, M.repisaArriba, zMandos] },
   };
   let transicion: { desde: THREE.Vector3; hasta: THREE.Vector3; mDesde: THREE.Vector3; mHasta: THREE.Vector3; t: number } | null = null;
-  let personaElegida: Persona = 'silla';
+  let personaElegida: Persona = 'ninguna';
   let primeraPersona = false;
   const mostrarPersona = () => {
     pie.visible = !primeraPersona && personaElegida === 'pie';
@@ -550,8 +641,59 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
       t: 0,
     };
   };
-  camara.position.set(...VISTAS.perspectiva.pos);
-  controles.target.set(...VISTAS.perspectiva.mira);
+  camara.position.set(...VISTAS.uso.pos);
+  controles.target.set(...VISTAS.uso.mira);
+
+  // --- Pulsar mandos con el ratón -------------------------------------------------------
+  const raycaster = new THREE.Raycaster();
+  const puntero = new THREE.Vector2();
+  const hundidos = new Map<THREE.Object3D, number>(); // objeto → segundos restantes
+  const bajoPuntero = (e: PointerEvent) => {
+    const r = renderer3d.domElement.getBoundingClientRect();
+    puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(puntero, camara);
+    const impacto = raycaster.intersectObjects([...pulsables.keys()], false)[0];
+    return impacto ? { objeto: impacto.object, punto: impacto.point } : null;
+  };
+  let inicio: { x: number; y: number } | null = null;
+  const alBajar = (e: PointerEvent) => (inicio = { x: e.clientX, y: e.clientY });
+  const alSubir = (e: PointerEvent) => {
+    // Solo es un clic si el ratón casi no se ha movido (si no, era girar la cámara).
+    if (!inicio || Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 5) return;
+    inicio = null;
+    const h = bajoPuntero(e);
+    if (!h) return;
+    let mando = pulsables.get(h.objeto)!;
+    if (mando === 'volumen_menos') {
+      // El basculante de volumen: mitad izquierda baja, mitad derecha sube.
+      const local = h.objeto.worldToLocal(h.punto.clone());
+      mando = local.x > 0 ? 'volumen_mas' : 'volumen_menos';
+    }
+    if (mando !== 'tarjeta') hundidos.set(h.objeto, 0.18);
+    alPulsar(mando);
+  };
+  const alMover = (e: PointerEvent) => {
+    renderer3d.domElement.style.cursor = bajoPuntero(e) ? 'pointer' : '';
+  };
+  renderer3d.domElement.addEventListener('pointerdown', alBajar);
+  renderer3d.domElement.addEventListener('pointerup', alSubir);
+  renderer3d.domElement.addEventListener('pointermove', alMover);
+  const alturaOriginal = new Map<THREE.Object3D, number>();
+
+  // Solo en desarrollo: posición en pantalla de cada mando, para las pruebas automáticas.
+  if (import.meta.env.DEV) {
+    (window as unknown as { __modelo: unknown }).__modelo = {
+      proyectar: (m: Mando) => {
+        const objeto = [...pulsables].find(([, x]) => x === m)?.[0];
+        if (!objeto) return null;
+        const v = new THREE.Vector3();
+        objeto.getWorldPosition(v);
+        v.project(camara);
+        const r = renderer3d.domElement.getBoundingClientRect();
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      },
+    };
+  }
 
   // --- Bucle de dibujo --------------------------------------------------------------
   const reloj = new THREE.Timer();
@@ -567,11 +709,34 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
       controles.target.lerpVectors(transicion.mDesde, transicion.mHasta, s);
       if (transicion.t >= 1) transicion = null;
     }
-    // Parpadeo suave de la luz del lector y del anillo de ayuda.
+    // Teclas y seta hundidas unos milímetros al pulsarlas.
+    for (const [objeto, resto] of hundidos) {
+      if (!alturaOriginal.has(objeto)) alturaOriginal.set(objeto, objeto.position.y);
+      const base = alturaOriginal.get(objeto)!;
+      const r = resto - dt;
+      objeto.position.y = r > 0 ? base - 0.004 : base;
+      if (r > 0) hundidos.set(objeto, r);
+      else hundidos.delete(objeto);
+    }
+    // Tarjeta entrando o saliendo.
     const t = reloj.getElapsed();
-    (luz.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + 0.6 * Math.sin(t * 3);
+    if (animTarjeta) {
+      animTarjeta.t = Math.min(1, animTarjeta.t + dt / 1.6);
+      colocarTarjeta(animTarjeta.haciaDentro ? animTarjeta.t : 1 - animTarjeta.t);
+      if (animTarjeta.t >= 1) {
+        const fin = animTarjeta.fin;
+        animTarjeta = null;
+        fin();
+      }
+    } else if (!tarjetaDentro) {
+      // Flota suavemente para invitar a pulsarla.
+      tarjeta.position.y = POS_TARJETA.fuera.pos.y + Math.sin(t * 2) * 0.006;
+    }
+    // Luz de la ranura: parpadea esperando tarjeta; fija con la tarjeta dentro.
+    (luz.material as THREE.MeshStandardMaterial).emissiveIntensity = tarjetaDentro ? 1.8 : 1.2 + 0.6 * Math.sin(t * 3);
     controles.update();
     renderer.render(escena, camara);
+    renderer3d.render(escena, camara);
     etiquetasRenderer.render(escena, camara);
   };
   animacion = requestAnimationFrame(dibujar);
@@ -580,6 +745,7 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     camara.aspect = ancho() / alto();
     camara.updateProjectionMatrix();
     renderer.setSize(ancho(), alto());
+    renderer3d.setSize(ancho(), alto());
     etiquetasRenderer.setSize(ancho(), alto());
   };
   const observador = new ResizeObserver(redimensionar);
@@ -589,13 +755,23 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     personaElegida = p;
     mostrarPersona();
   };
-  ponerPersona('silla');
+  ponerPersona('ninguna');
 
   return {
-    ponerImagen: (i) => {
-      matImagen.map = texturas[i];
-      matImagen.needsUpdate = true;
-    },
+    moverTarjeta: (dentro) =>
+      new Promise((resolver) => {
+        if (dentro === tarjetaDentro && !animTarjeta) return resolver();
+        if (dentro) tarjetaDentro = true;
+        animTarjeta = {
+          haciaDentro: dentro,
+          t: 0,
+          fin: () => {
+            tarjetaDentro = dentro;
+            colocarTarjeta(dentro ? 1 : 0);
+            resolver();
+          },
+        };
+      }),
     ponerPersona,
     verEtiquetas: (v) => {
       etiquetas.visible = v;
@@ -612,6 +788,9 @@ export function crearEscena(contenedor: HTMLElement): ControlEscena {
     irAVista,
     destruir: () => {
       cancelAnimationFrame(animacion);
+      renderer3d.domElement.removeEventListener('pointerdown', alBajar);
+      renderer3d.domElement.removeEventListener('pointerup', alSubir);
+      renderer3d.domElement.removeEventListener('pointermove', alMover);
       observador.disconnect();
       controles.dispose();
       renderer.dispose();

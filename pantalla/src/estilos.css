@@ -289,7 +289,8 @@ body {
   font-size: 38px;
 }
 
-.boton:focus-visible {
+.boton:focus-visible,
+.navegacion-teclado .escenario button:focus {
   outline: 8px solid var(--foco);
   outline-offset: 4px;
 }
@@ -813,10 +814,57 @@ body {
   overflow: hidden;
 }
 
+.capa-pantalla,
+.capa-webgl,
 .capa-etiquetas {
   position: absolute;
   top: 0;
   left: 0;
+}
+
+/* Capas del modelo 3D: la interfaz real abajo (recibe el ratón), el dibujo
+   WebGL encima con un hueco transparente en la pantalla, y las etiquetas. */
+.capa-pantalla {
+  z-index: 0;
+}
+
+.capa-webgl {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.capa-etiquetas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pantalla-3d {
+  background: #fff;
+}
+
+.modelo-controles select {
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.modelo-accion {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: var(--azul);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modelo-accion:disabled,
+.modelo-botones button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .etiqueta-3d {
