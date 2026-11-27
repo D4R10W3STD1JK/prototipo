@@ -4,6 +4,7 @@
 //   ?pantalla=P0-02                     pantalla real, conectada al servidor
 //   ?vista=panel                        panel de simulación y consola del personal
 //   ?vista=plano                        plano completo, para presentaciones
+//   ?vista=modelo                       modelo 3D del quiosco (Three.js)
 //   ?pantalla=P0-02&destino=…&perfil=…  estado "Ruta" fijo, sin servidor
 // Sin parámetros se muestra un índice.
 
@@ -19,6 +20,7 @@ import { PantallaRuta } from './PantallaRuta.tsx';
 import { Kiosco } from './Kiosco.tsx';
 import { Panel } from './Panel.tsx';
 import { Plano } from './Plano.tsx';
+import { Modelo3D } from './modelo/Modelo3D.tsx';
 import { ORDEN_IDIOMAS } from './textos-ui.ts';
 import './estilos.css';
 
@@ -54,6 +56,7 @@ function App() {
 
   if (q.get('vista') === 'plano') return <Plano />;
   if (q.get('vista') === 'panel') return <Panel />;
+  if (q.get('vista') === 'modelo') return <Modelo3D />;
   if (pantalla && !destino)
     return (
       <Escenario>
@@ -122,6 +125,12 @@ function Indice() {
           <strong>Plano completo del hospital</strong>
         </a>
         : todas las plantas, las pantallas y la ruta tramo a tramo.
+      </p>
+      <p>
+        <a href="?vista=modelo">
+          <strong>Modelo 3D de la pantalla con el lector</strong>
+        </a>
+        : medidas reales, persona en silla de ruedas y de pie, cotas de altura.
       </p>
       <h2>Estado "Ruta" fijo (sin servidor)</h2>
       <ul>

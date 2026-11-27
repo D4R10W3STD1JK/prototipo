@@ -22,6 +22,8 @@ este prototipo es ficticio.
   - `Estados.tsx`: pantallas de reposo, buscar un lugar, cambio de consulta, ayuda y avisos.
   - `Panel.tsx`: panel de simulación y consola del personal.
   - `Plano.tsx`: plano completo para presentaciones.
+  - `modelo/`: modelo 3D del quiosco con Three.js (`?vista=modelo`), a escala real, con
+    persona en silla de ruedas y de pie, cotas de altura y la interfaz real en la pantalla.
   - `PantallaRuta.tsx`: estado "Ruta" (destino, pasos con flecha y pictograma, mapa, botones).
   - `Mapa.tsx`: mapa "usted está aquí" orientado hacia donde mira la persona.
   - `iconos.tsx`: flechas y pictogramas provisionales (se sustituirán por ARASAAC).

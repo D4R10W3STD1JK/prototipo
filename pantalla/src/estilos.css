@@ -798,6 +798,97 @@ body {
   font-weight: 700;
 }
 
+/* --- Modelo 3D --- */
+.modelo {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  background: #f4f5f7;
+}
+
+.modelo-lienzo {
+  position: relative;
+  overflow: hidden;
+}
+
+.capa-etiquetas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.etiqueta-3d {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid #1f2933;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.etiqueta-3d.cota {
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  padding-right: 4px;
+}
+
+.modelo-controles {
+  overflow-y: auto;
+  padding: 20px 22px;
+  background: #fff;
+  border-left: 1px solid #d1d5db;
+  font-size: 15px;
+}
+
+.modelo-controles h1 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.modelo-controles h2 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4a5058;
+}
+
+.modelo-nota {
+  margin: 0;
+  color: #4a5058;
+}
+
+.modelo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modelo-botones button {
+  font: inherit;
+  padding: 6px 10px;
+  border: 1px solid #9aa1aa;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.modelo-botones button[aria-pressed='true'] {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+}
+
+.modelo-controles label {
+  display: block;
+  margin: 4px 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
