@@ -1013,6 +1013,7 @@ body {
 
 .demo-controles {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px 24px 16px;
@@ -1045,8 +1046,16 @@ body {
   margin-left: 8px;
 }
 
+.demo-sin-voces {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f2b300;
+  color: #111;
+  font-weight: 700;
+}
+
 .demo-progreso {
-  flex: 1;
+  flex: 1 1 240px;
   display: flex;
   gap: 4px;
   margin: 0 12px;

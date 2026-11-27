@@ -34,8 +34,32 @@ export function hablar(frases: string[], idioma: Idioma): void {
     if (voz) u.voice = voz;
     u.rate = 0.9; // algo más lento de lo normal: lectura fácil
     u.volume = volumen;
+    u.onerror = (e) => console.warn('Síntesis de voz:', e.error);
     sintesis.speak(u);
   }
+}
+
+/**
+ * ¿Tiene el navegador alguna voz instalada? En Linux depende de que estén
+ * instalados speech-dispatcher y un motor de voz (espeak-ng, Piper…): sin
+ * ellos el navegador "habla" en silencio, sin dar ningún error.
+ * Las voces se cargan de forma asíncrona, así que se espera un poco.
+ */
+export function hayVoces(espera = 1500): Promise<boolean> {
+  if (!('speechSynthesis' in window)) return Promise.resolve(false);
+  const sintesis = window.speechSynthesis;
+  if (sintesis.getVoices().length > 0) return Promise.resolve(true);
+  return new Promise((resolver) => {
+    const fin = setTimeout(() => resolver(sintesis.getVoices().length > 0), espera);
+    sintesis.addEventListener(
+      'voiceschanged',
+      () => {
+        clearTimeout(fin);
+        resolver(sintesis.getVoices().length > 0);
+      },
+      { once: true },
+    );
+  });
 }
 
 export function callar(): void {

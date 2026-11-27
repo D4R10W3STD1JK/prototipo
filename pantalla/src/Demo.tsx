@@ -13,7 +13,7 @@ import { api, useEventos } from './api.ts';
 import { Escenario } from './Escenario.tsx';
 import { Kiosco } from './Kiosco.tsx';
 import { textosUI } from './textos-ui.ts';
-import { silenciar } from './voz.ts';
+import { hayVoces, silenciar } from './voz.ts';
 
 const t = textosUI.es;
 const ID_ASCENSOR = idTramo(H.tramos.find((x) => x.tipo === 'ascensor')!);
@@ -188,6 +188,7 @@ export function Demo() {
   const [conVoz, setConVoz] = useState(true);
   const [registro, setRegistro] = useState<{ hora: string; texto: string }[]>([]);
   const [ronda, setRonda] = useState(0); // fuerza a recrear la pantalla al reiniciar
+  const [sinVoces, setSinVoces] = useState(false);
   const ejecutado = useRef(-1);
   const paso = GUION[indice]!;
 
@@ -199,6 +200,9 @@ export function Demo() {
   });
 
   useEffect(() => silenciar(!conVoz), [conVoz]);
+  useEffect(() => {
+    hayVoces().then((hay) => setSinVoces(!hay));
+  }, []);
   useEffect(() => () => silenciar(false), []);
 
   // Ejecuta la acción de cada paso una sola vez, cuando la pantalla ya está montada.
@@ -295,6 +299,11 @@ export function Demo() {
         <label class="demo-voz">
           <input type="checkbox" checked={conVoz} onChange={(e) => setConVoz(e.currentTarget.checked)} /> Voz de la pantalla
         </label>
+        {sinVoces && (
+          <span class="demo-sin-voces" role="alert" title="En Linux: instalar speech-dispatcher y espeak-ng y reiniciar el navegador.">
+            ⚠ Este navegador no tiene voces instaladas: no se oirá la voz
+          </span>
+        )}
         <div class="demo-progreso" aria-hidden="true">
           {GUION.map((_, i) => (
             <span class={i < indice ? 'hecho' : i === indice ? 'actual' : ''} />

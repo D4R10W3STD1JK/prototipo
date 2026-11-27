@@ -50,6 +50,11 @@ tarjeta SIP en tres pantallas, cambio de consulta mientras sube en el ascensor,
 petición de ayuda y respuesta del personal, ascensor averiado y otro paciente en
 valenciano. Botones: reproducir/pausa, siguiente paso, reiniciar y quitar la voz.
 
+**Voz:** la pantalla usa la síntesis de voz del navegador. En Windows y macOS las voces
+vienen con el sistema. En Linux hace falta `speech-dispatcher` y un motor de voz
+(por ejemplo, `sudo pacman -S speech-dispatcher espeak-ng`) y reiniciar el navegador; sin
+ellos no suena nada y no hay ningún error. La demo avisa si el navegador no tiene voces.
+
 ### Demo manual
 
 1. Abre el panel (`?vista=panel`) y, desde él, una o varias pantallas.
