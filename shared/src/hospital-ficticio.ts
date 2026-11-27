@@ -172,7 +172,7 @@ const destinos: Destino[] = [
 
 // Recintos para dibujar el plano (rectángulos en metros). Las salas de 4 m de
 // ancho quedan centradas en el nodo de su puerta, al norte o al sur del pasillo.
-const sala = (id: string, planta: number, x: number, norte: boolean, etiqueta: string): Recinto => ({
+const sala = (id: string, planta: number, x: number, norte: boolean, destino: string): Recinto => ({
   id,
   planta,
   tipo: 'sala',
@@ -180,7 +180,7 @@ const sala = (id: string, planta: number, x: number, norte: boolean, etiqueta: s
   y: norte ? 12 : 3,
   ancho: 4,
   alto: 5,
-  etiqueta,
+  destino,
 });
 
 const recintos: Recinto[] = [
@@ -191,27 +191,27 @@ const recintos: Recinto[] = [
   { id: '0-bajada-rampa', planta: 0, tipo: 'pasillo', x: 44, y: 6, ancho: 4, alto: 2 },
   { id: '0-nucleo-ascensor', planta: 0, tipo: 'nucleo', x: 28, y: 12, ancho: 4, alto: 4, etiqueta: 'A' },
   { id: '0-nucleo-escalera', planta: 0, tipo: 'nucleo', x: 32, y: 12, ancho: 4, alto: 4 },
-  { id: '0-admision', planta: 0, tipo: 'sala', x: 3, y: 3, ancho: 6, alto: 5, etiqueta: 'Admisión' },
-  sala('0-sala-0.01', 0, 14, true, '0.01'),
-  sala('0-sala-0.02', 0, 14, false, '0.02'),
-  sala('0-sala-0.03', 0, 22, true, '0.03'),
-  sala('0-sala-0.04', 0, 22, false, '0.04'),
-  sala('0-cafeteria', 0, 38, true, 'Cafetería'),
-  { ...sala('0-aseos', 0, 38, false, 'Aseos'), tipo: 'aseo' },
-  sala('0-sala-0.05', 0, 56, true, '0.05'),
+  { id: '0-admision', planta: 0, tipo: 'sala', x: 3, y: 2, ancho: 6, alto: 5, destino: 'admision' },
+  sala('0-sala-0.01', 0, 14, true, 'consulta-0.01'),
+  sala('0-sala-0.02', 0, 14, false, 'consulta-0.02'),
+  sala('0-sala-0.03', 0, 22, true, 'consulta-0.03'),
+  sala('0-sala-0.04', 0, 22, false, 'consulta-0.04'),
+  sala('0-cafeteria', 0, 38, true, 'cafeteria'),
+  { ...sala('0-aseos', 0, 38, false, 'aseos-0'), tipo: 'aseo' },
+  sala('0-sala-0.05', 0, 56, true, 'consulta-0.05'),
 
   // Planta 1
   { id: '1-pasillo', planta: 1, tipo: 'pasillo', x: 12, y: 8, ancho: 40, alto: 4 },
   { id: '1-nucleo-ascensor', planta: 1, tipo: 'nucleo', x: 28, y: 12, ancho: 4, alto: 4, etiqueta: 'A' },
   { id: '1-nucleo-escalera', planta: 1, tipo: 'nucleo', x: 32, y: 12, ancho: 4, alto: 4 },
-  sala('1-sala-1.01', 1, 14, true, '1.01'),
-  sala('1-sala-1.02', 1, 14, false, '1.02'),
-  sala('1-sala-1.03', 1, 22, true, '1.03'),
-  sala('1-sala-1.04', 1, 22, false, '1.04'),
-  sala('1-sala-1.05', 1, 38, true, '1.05'),
-  sala('1-sala-1.06', 1, 38, false, '1.06'),
-  sala('1-sala-1.07', 1, 46, true, '1.07'),
-  { ...sala('1-aseos', 1, 46, false, 'Aseos'), tipo: 'aseo' },
+  sala('1-sala-1.01', 1, 14, true, 'consulta-1.01'),
+  sala('1-sala-1.02', 1, 14, false, 'consulta-1.02'),
+  sala('1-sala-1.03', 1, 22, true, 'consulta-1.03'),
+  sala('1-sala-1.04', 1, 22, false, 'consulta-1.04'),
+  sala('1-sala-1.05', 1, 38, true, 'consulta-1.05'),
+  sala('1-sala-1.06', 1, 38, false, 'consulta-1.06'),
+  sala('1-sala-1.07', 1, 46, true, 'consulta-1.07'),
+  { ...sala('1-aseos', 1, 46, false, 'aseos-1'), tipo: 'aseo' },
 ];
 
 export const hospitalFicticio: Hospital = {

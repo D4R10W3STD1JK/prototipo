@@ -1,0 +1,325 @@
+/* Pantalla de orientación: lienzo fijo de 1920×1080 (pantalla de 24").
+   Contraste mínimo 7:1 (AAA), texto principal ≥ 28 px, botones ≥ 20 mm
+   (≈ 72 px a esta resolución) y solo en la franja inferior. */
+
+:root {
+  --tinta: #111111;
+  --tinta-suave: #4a5058;
+  --azul: #0047ab; /* 8,4:1 sobre blanco */
+  --azul-claro: #e8f0fb;
+  --rojo: #a50016; /* 8,5:1 con texto blanco */
+  --boton: #1f2933;
+  --linea: #c8ccd2;
+  --foco: #ffbf00;
+  font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--tinta);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #2b2f33;
+}
+
+.marco {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.escenario {
+  width: 1920px;
+  height: 1080px;
+  flex: none;
+  transform-origin: center center;
+  background: #fff;
+}
+
+.pantalla {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 150px 1fr 168px;
+}
+
+/* --- Cabecera: el destino siempre visible --- */
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 56px;
+  border-bottom: 2px solid var(--linea);
+}
+
+.destino {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 28px;
+}
+
+.destino-etiqueta {
+  grid-column: 1 / -1;
+  font-size: 30px;
+  color: var(--tinta-suave);
+}
+
+.destino-nombre {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.destino-planta {
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--azul);
+}
+
+.punto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.punto-i {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 36px;
+}
+
+/* --- Cuerpo: pasos a la izquierda, mapa a la derecha --- */
+.cuerpo {
+  display: grid;
+  grid-template-columns: 1fr 800px;
+  gap: 48px;
+  padding: 36px 56px 24px;
+  min-height: 0;
+}
+
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+}
+
+.paso-principal {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 32px 36px;
+  border-radius: 24px;
+  background: var(--azul-claro);
+  border: 3px solid var(--azul);
+}
+
+.paso-flecha {
+  color: var(--azul);
+  flex: none;
+}
+
+.paso-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.paso-pictograma {
+  color: var(--tinta);
+}
+
+.paso-texto {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 650;
+  line-height: 1.22;
+}
+
+.pasos-siguientes {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.paso-secundario {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 38px;
+  line-height: 1.25;
+}
+
+.paso-secundario > svg:first-child {
+  color: var(--azul);
+  flex: none;
+}
+
+.paso-secundario > svg {
+  flex: none;
+}
+
+.cierre {
+  margin: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-top: 22px;
+  border-top: 2px solid var(--linea);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cierre > svg {
+  flex: none;
+  color: var(--azul);
+}
+
+.frase {
+  display: block;
+}
+
+.mapa {
+  position: relative;
+  border: 2px solid var(--linea);
+  border-radius: 20px;
+  overflow: hidden;
+  align-self: start;
+  height: 720px;
+}
+
+.mapa > svg {
+  display: block;
+}
+
+.mapa-aviso {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px 12px 16px;
+  border-radius: 14px;
+  background: var(--azul);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+/* Modo compacto para tramos de tres pasos o más. */
+.pasos.denso {
+  gap: 18px;
+}
+
+.denso .paso-principal {
+  padding: 20px 28px;
+  gap: 28px;
+}
+
+.denso .paso-texto {
+  font-size: 42px;
+}
+
+.denso .pasos-siguientes {
+  gap: 12px;
+}
+
+.denso .paso-secundario {
+  font-size: 32px;
+  gap: 18px;
+}
+
+.denso .cierre {
+  font-size: 32px;
+  padding-top: 14px;
+}
+
+/* --- Botones: solo en la franja inferior --- */
+.acciones {
+  display: flex;
+  gap: 24px;
+  padding: 0 56px 36px;
+  align-items: end;
+}
+
+.boton {
+  flex: 1;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  border: none;
+  border-radius: 20px;
+  background: var(--boton);
+  color: #fff;
+  font: inherit;
+  font-size: 34px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-ayuda {
+  flex: 1.35;
+  background: var(--rojo);
+  font-size: 38px;
+}
+
+.boton:focus-visible {
+  outline: 8px solid var(--foco);
+  outline-offset: 4px;
+}
+
+/* --- Índice de demostración (solo prototipo) --- */
+.indice {
+  max-width: 900px;
+  margin: 48px auto;
+  padding: 32px 40px;
+  background: #fff;
+  border-radius: 16px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.indice h1 {
+  font-size: 30px;
+}
+
+.indice a {
+  color: var(--azul);
+}
+
+.error {
+  color: #fff;
+  font-size: 28px;
+  padding: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

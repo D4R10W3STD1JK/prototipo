@@ -29,6 +29,10 @@ export function validarHospital(h: Hospital): string[] {
   for (const d of h.destinos) {
     if (!ids.has(d.nodo)) errores.push(`Destino ${d.id} en un nodo inexistente: ${d.nodo}`);
   }
+  const idsDestinos = new Set(h.destinos.map((d) => d.id));
+  for (const r of h.recintos) {
+    if (r.destino && !idsDestinos.has(r.destino)) errores.push(`Recinto ${r.id} con un destino inexistente: ${r.destino}`);
+  }
   if (errores.length > 0) return errores;
 
   // Todo destino tiene que ser alcanzable desde toda pantalla con todos los perfiles.

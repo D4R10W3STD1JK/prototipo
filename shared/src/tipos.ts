@@ -82,7 +82,10 @@ export interface Recinto {
   y: number;
   ancho: number;
   alto: number;
+  /** Texto fijo (por ejemplo, la letra del ascensor). */
   etiqueta?: string;
+  /** Destino que ocupa el recinto: su nombre se muestra traducido en el mapa. */
+  destino?: IdDestino;
 }
 
 export type IdReferencia =
