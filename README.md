@@ -15,7 +15,13 @@ este prototipo es ficticio.
   - `pictogramas.ts`: flecha y pictograma de cada paso.
   - `validar.ts`: comprobaciones de los datos de un hospital.
 
+- `server/`: servidor del prototipo (Node, sin dependencias): pacientes de prueba,
+  cambios de consulta, avisos de ayuda, tramos cerrados y eventos en directo (SSE).
 - `pantalla/`: app de la pantalla de orientación (Vite + Preact), lienzo fijo de 1920×1080.
+  - `Kiosco.tsx`: máquina de estados (reposo, tarjeta SIP, cambio de consulta, ruta, ayuda, avisos).
+  - `Estados.tsx`: pantallas de reposo, buscar un lugar, cambio de consulta, ayuda y avisos.
+  - `Panel.tsx`: panel de simulación y consola del personal.
+  - `Plano.tsx`: plano completo para presentaciones.
   - `PantallaRuta.tsx`: estado "Ruta" (destino, pasos con flecha y pictograma, mapa, botones).
   - `Mapa.tsx`: mapa "usted está aquí" orientado hacia donde mira la persona.
   - `iconos.tsx`: flechas y pictogramas provisionales (se sustituirán por ARASAAC).
@@ -27,11 +33,25 @@ este prototipo es ficticio.
 npm install
 npm test          # tests del núcleo
 npm run typecheck
-npm run pantalla  # abre http://localhost:5173 con el índice de escenarios
+npm run servidor  # API en http://localhost:3001 (otra terminal)
+npm run pantalla  # http://localhost:5173: índice con panel, pantallas y plano
 ```
 
-En la pantalla, la tecla R repite la voz. Algunos navegadores no dejan hablar
-hasta que se pulsa algo: en ese caso, pulsa "Repetir".
+### Demo
+
+1. Abre el panel (`?vista=panel`) y, desde él, una o varias pantallas.
+2. En el panel, «Leer tarjeta» en P0-01 para el paciente `10000001` (silla de ruedas).
+   O teclea `10000001` + Intro en la ventana de la pantalla.
+3. Cambia su consulta en el panel mientras la pantalla muestra la ruta: aparece
+   «Su consulta ha cambiado».
+4. Pulsa «Necesito ayuda» (o H) en la pantalla: el aviso llega al panel; «Voy» y
+   «Resuelto» se reflejan en la pantalla.
+5. Marca «Ascensor A averiado» y vuelve a leer la tarjeta: no hay camino sin escaleras.
+
+Teclado de la pantalla (simula las 6 teclas con relieve y el lector): dígitos + Intro =
+tarjeta SIP · R repetir · ← → moverse · Intro aceptar · + − volumen · H ayuda ·
+Esc retirar la tarjeta. Algunos navegadores no dejan hablar hasta que se pulsa algo:
+en ese caso, pulsa «Repetir».
 
 El código de `shared/` es TypeScript sin sintaxis que haya que compilar, así
 que Node lo ejecuta directamente (`node archivo.ts`).

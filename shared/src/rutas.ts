@@ -33,6 +33,9 @@ export interface Grafo {
 
 export const esVertical = (t: Tramo): boolean => t.tipo === 'ascensor' || t.tipo === 'escalera';
 
+/** Identificador estable de un tramo, para cerrarlo o abrirlo desde el servidor. */
+export const idTramo = (t: Tramo): string => `${t.a}~${t.b}`;
+
 export function crearGrafo(hospital: Hospital, cerrados: ReadonlySet<Tramo> = new Set()): Grafo {
   const nodos = new Map(hospital.nodos.map((n) => [n.id, n]));
   const aristas = new Map<IdNodo, Arista[]>();

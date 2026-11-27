@@ -11,11 +11,10 @@ import {
   type Idioma,
   type Paso,
 } from '@orientacion/shared';
-import { useEffect } from 'preact/hooks';
 import { Flecha, Pictograma } from './iconos.tsx';
 import { Mapa } from './Mapa.tsx';
 import { textosUI } from './textos-ui.ts';
-import { hablar } from './voz.ts';
+import { useNarrador } from './voz.ts';
 
 interface Props {
   hospital: Hospital;
@@ -39,17 +38,7 @@ export function PantallaRuta({ hospital, guia, idioma, onCambiarIdioma, onAyuda,
   const frasesVoz = guia.pasos.map((p) => textoPaso(p, idioma, { conPasos }));
   const anuncioDestino = `${t.suDestino}: ${t.nombreDestino(guia.destino)}, ${t.planta(nodoDestino.planta)}.`;
 
-  useEffect(() => {
-    hablar([anuncioDestino, ...frasesVoz], idioma);
-  }, [guia, idioma]);
-
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'r' || e.key === 'R') hablar([anuncioDestino, ...frasesVoz], idioma);
-    };
-    window.addEventListener('keydown', tecla);
-    return () => window.removeEventListener('keydown', tecla);
-  }, [guia, idioma]);
+  const repetir = useNarrador([anuncioDestino, ...frasesVoz], idioma);
 
   const plantaFinalTramo = guia.rutaTramo.nodos.at(-1)!.planta;
   const cambiaPlanta = plantaFinalTramo !== pantallaNodo.planta;
@@ -120,7 +109,7 @@ export function PantallaRuta({ hospital, guia, idioma, onCambiarIdioma, onAyuda,
       </main>
 
       <footer class="acciones">
-        <button class="boton" onClick={() => hablar([anuncioDestino, ...frasesVoz], idioma)}>
+        <button class="boton" onClick={repetir}>
           <IconoAltavoz />
           {t.repetir}
         </button>
@@ -190,28 +179,28 @@ function Frases({ texto }: { texto: string }) {
   );
 }
 
-const IconoAltavoz = () => (
+export const IconoAltavoz = () => (
   <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
     <path d="M6 18 H16 L28 8 V40 L16 30 H6 Z" fill="currentColor" />
     <path d="M34 16 Q40 24 34 32 M38 10 Q48 24 38 38" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
   </svg>
 );
 
-const IconoIdioma = () => (
+export const IconoIdioma = () => (
   <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
     <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" />
     <path d="M5 24 H43 M24 5 Q12 24 24 43 M24 5 Q36 24 24 43" fill="none" stroke="currentColor" stroke-width="3.5" />
   </svg>
 );
 
-const IconoQR = () => (
+export const IconoQR = () => (
   <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
     <path d="M4 4 H20 V20 H4 Z M28 4 H44 V20 H28 Z M4 28 H20 V44 H4 Z" fill="none" stroke="currentColor" stroke-width="4" />
     <path d="M10 10 H14 V14 H10 Z M34 10 H38 V14 H34 Z M10 34 H14 V38 H10 Z M28 28 H34 V34 H28 Z M38 34 H44 V44 H34 V40 H38 Z" fill="currentColor" />
   </svg>
 );
 
-const IconoAyuda = () => (
+export const IconoAyuda = () => (
   <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">
     <circle cx="24" cy="12" r="6" fill="currentColor" />
     <path d="M12 22 L24 20 L36 22 M24 20 V32 M24 32 L16 44 M24 32 L32 44" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />

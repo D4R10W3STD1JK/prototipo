@@ -6,9 +6,12 @@
 // pulsar "Repetir" la primera vez.
 
 import type { Idioma } from '@orientacion/shared';
+import { useEffect, useRef } from 'preact/hooks';
 
 /** El valenciano usa las voces de catalán del sistema. */
 const ETIQUETA_VOZ: Record<Idioma, string> = { es: 'es-ES', va: 'ca-ES', en: 'en-GB' };
+
+let volumen = 0.8;
 
 export function hablar(frases: string[], idioma: Idioma): void {
   if (!('speechSynthesis' in window)) return;
@@ -23,10 +26,39 @@ export function hablar(frases: string[], idioma: Idioma): void {
     u.lang = lang;
     if (voz) u.voice = voz;
     u.rate = 0.9; // algo más lento de lo normal: lectura fácil
+    u.volume = volumen;
     sintesis.speak(u);
   }
 }
 
 export function callar(): void {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/** Teclas + y − del teclado físico. Devuelve el volumen nuevo (0,2 a 1). */
+export function cambiarVolumen(delta: number): number {
+  volumen = Math.min(1, Math.max(0.2, Math.round((volumen + delta) * 10) / 10));
+  return volumen;
+}
+
+/**
+ * Dice las frases al mostrarse el estado y cada vez que cambian, y las repite
+ * con la tecla R (tecla "Repetir" del teclado con relieve).
+ */
+export function useNarrador(frases: string[], idioma: Idioma): () => void {
+  const actuales = useRef(frases);
+  actuales.current = frases;
+  const repetir = () => hablar(actuales.current, idioma);
+  const clave = frases.join('|') + idioma;
+  useEffect(() => {
+    hablar(frases, idioma);
+  }, [clave]);
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'r' || e.key === 'R') repetir();
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [clave]);
+  return repetir;
 }

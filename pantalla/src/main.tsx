@@ -1,9 +1,11 @@
 // Arranque de la pantalla de orientación.
 //
-// Paso 2 del prototipo: estado "Ruta" con datos fijos, sin servidor. La ruta
-// se calcula aquí mismo con el núcleo compartido a partir de la URL:
-//   ?pantalla=P0-02&destino=consulta-1.03&perfil=accesible&idioma=es
-// Sin parámetros se muestra un índice de escenarios de demostración.
+// Rutas de la app (según la URL):
+//   ?pantalla=P0-02                     pantalla real, conectada al servidor
+//   ?vista=panel                        panel de simulación y consola del personal
+//   ?vista=plano                        plano completo, para presentaciones
+//   ?pantalla=P0-02&destino=…&perfil=…  estado "Ruta" fijo, sin servidor
+// Sin parámetros se muestra un índice.
 
 import {
   hospitalFicticio,
@@ -14,6 +16,8 @@ import {
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { PantallaRuta } from './PantallaRuta.tsx';
+import { Kiosco } from './Kiosco.tsx';
+import { Panel } from './Panel.tsx';
 import { Plano } from './Plano.tsx';
 import { ORDEN_IDIOMAS } from './textos-ui.ts';
 import './estilos.css';
@@ -49,6 +53,13 @@ function App() {
   const [idioma, setIdioma] = useState<Idioma>((q.get('idioma') as Idioma) ?? 'es');
 
   if (q.get('vista') === 'plano') return <Plano />;
+  if (q.get('vista') === 'panel') return <Panel />;
+  if (pantalla && !destino)
+    return (
+      <Escenario>
+        <Kiosco idPantalla={pantalla} />
+      </Escenario>
+    );
   if (!pantalla || !destino) return <Indice />;
 
   const r = planificador.guiar(pantalla, destino, perfil);
@@ -86,14 +97,33 @@ const ESCENARIOS: { titulo: string; pantalla: string; destino: string; perfil: P
 function Indice() {
   return (
     <main class="indice">
-      <h1>Pantalla de orientación · escenarios de demostración</h1>
+      <h1>Prototipo de pantallas de orientación</h1>
+      <h2>Demo en vivo (necesita el servidor: npm run servidor)</h2>
+      <ul>
+        <li>
+          <a href="?vista=panel">
+            <strong>Panel de simulación y consola del personal</strong>
+          </a>
+          : desde aquí se abren las pantallas, se simula la tarjeta SIP y se cambian consultas.
+        </li>
+        {hospitalFicticio.pantallas.map((p) => (
+          <li>
+            <a href={`?pantalla=${p.id}`}>Pantalla {p.id}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="indice-teclas">
+        Teclado de la pantalla: dígitos + Intro = tarjeta SIP · R repetir · ← → moverse · Intro aceptar · + − volumen
+        · H ayuda · Esc retirar la tarjeta.
+      </p>
+      <h2>Para presentaciones</h2>
       <p>
         <a href="?vista=plano">
           <strong>Plano completo del hospital</strong>
-        </a>{' '}
-        (para presentaciones: todas las plantas, pantallas y la ruta tramo a tramo).
+        </a>
+        : todas las plantas, las pantallas y la ruta tramo a tramo.
       </p>
-      <p>Cada enlace abre una pantalla del hospital ficticio con una ruta. Tecla R: repetir la voz.</p>
+      <h2>Estado "Ruta" fijo (sin servidor)</h2>
       <ul>
         {ESCENARIOS.map((e) => {
           const q = new URLSearchParams({ pantalla: e.pantalla, destino: e.destino, perfil: e.perfil, idioma: e.idioma ?? 'es' });

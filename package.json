@@ -4,11 +4,13 @@
   "description": "Prototipo de orientación accesible en hospitales: pantallas de orientación y app móvil",
   "workspaces": [
     "shared",
+    "server",
     "pantalla"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "pantalla": "npm run dev -w pantalla"
+    "pantalla": "npm run dev -w pantalla",
+    "servidor": "npm run start -w server"
   }
 }
