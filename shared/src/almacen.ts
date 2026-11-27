@@ -1,21 +1,13 @@
 // Estado del prototipo en memoria. En producción sería una base de datos y
 // los cambios de consulta llegarían del sistema de citas (HL7/FHIR); aquí
 // los provoca el panel de simulación.
+//
+// Está en el núcleo compartido para que lo use el servidor y también la demo
+// automática, que funciona en el navegador sin servidor.
 
-import {
-  esSipValida,
-  idTramo,
-  type Ayuda,
-  type EstadoAyuda,
-  type EstadoGeneral,
-  type Evento,
-  type Hospital,
-  type IdDestino,
-  type IdPantalla,
-  type Idioma,
-  type Paciente,
-  type Perfil,
-} from '@orientacion/shared';
+import { esSipValida, type Ayuda, type EstadoAyuda, type EstadoGeneral, type Evento, type Paciente } from './api.ts';
+import { idTramo } from './rutas.ts';
+import type { Hospital, IdDestino, IdPantalla, Idioma, Perfil } from './tipos.ts';
 
 /** Pacientes de prueba con SIP y tickets ficticios. */
 export const PACIENTES_DEMO: Omit<Paciente, 'cambio'>[] = [

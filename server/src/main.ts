@@ -13,8 +13,7 @@
 //   GET    /api/eventos                      flujo de eventos (text/event-stream)
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { hospitalFicticio } from '@orientacion/shared';
-import { Almacen, ErrorPeticion } from './almacen.ts';
+import { Almacen, ErrorPeticion, hospitalFicticio } from '@orientacion/shared';
 
 const PUERTO = Number(process.env.PUERTO ?? 3001);
 const almacen = new Almacen(hospitalFicticio);

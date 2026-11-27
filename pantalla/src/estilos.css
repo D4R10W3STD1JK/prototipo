@@ -37,6 +37,7 @@ body {
 
 .escenario {
   position: relative;
+  color: var(--tinta); /* no heredar colores de la página que la contiene */
   width: 1920px;
   height: 1080px;
   flex: none;
@@ -887,6 +888,206 @@ body {
 .modelo-controles label {
   display: block;
   margin: 4px 0;
+}
+
+/* --- Demo que se reproduce sola --- */
+.demo {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: #2b2f33;
+  color: #fff;
+}
+
+.demo-subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 132px;
+  padding: 16px 32px;
+  background: #111;
+}
+
+.demo-subtitulo h1 {
+  margin: 0 0 6px;
+  font-size: 30px;
+}
+
+.demo-subtitulo p {
+  margin: 0;
+  max-width: 1400px;
+  font-size: 21px;
+  line-height: 1.4;
+  color: #e5e7eb;
+}
+
+.demo-numero {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--azul);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.demo-cuerpo {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  padding: 20px 24px;
+  min-height: 0;
+}
+
+.demo-pantalla {
+  min-width: 0;
+  min-height: 0;
+}
+
+.marco.marco-demo {
+  width: 100%;
+  height: 100%;
+}
+
+.marco-demo .escenario {
+  box-shadow: 0 0 0 14px #0f1114, 0 20px 50px rgb(0 0 0 / 0.5);
+  border-radius: 6px;
+}
+
+.demo-lateral {
+  overflow-y: auto;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font-size: 16px;
+}
+
+.demo-lateral h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #4a5058;
+}
+
+.demo-punto {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+.demo-vacio {
+  color: #4a5058;
+}
+
+.demo-registro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.demo-registro li {
+  padding: 8px 10px;
+  border-left: 4px solid var(--azul);
+  background: #f3f6fb;
+  border-radius: 4px;
+  line-height: 1.35;
+}
+
+.demo-registro li:first-child {
+  border-left-color: #f2b300;
+  background: #fff8e1;
+}
+
+.demo-registro time {
+  display: block;
+  font-size: 12px;
+  color: #4a5058;
+}
+
+.demo-controles {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 16px;
+  font-size: 16px;
+}
+
+.demo-boton {
+  padding: 10px 18px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.demo-boton.principal {
+  min-width: 220px;
+  border-color: var(--azul);
+  background: var(--azul);
+}
+
+.demo-boton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.demo-voz {
+  margin-left: 8px;
+}
+
+.demo-progreso {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  margin: 0 12px;
+}
+
+.demo-progreso span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: #4b5563;
+}
+
+.demo-progreso .hecho {
+  background: #93b4e6;
+}
+
+.demo-progreso .actual {
+  background: #f2b300;
+}
+
+.demo-enlaces {
+  display: flex;
+  gap: 14px;
+}
+
+.demo-enlaces a {
+  color: #bcd3f5;
+}
+
+/* Toque simulado: anillo amarillo sobre el botón que "pulsa" la demo. */
+.demo-pulsado {
+  outline: 14px solid var(--foco) !important;
+  outline-offset: 6px;
+  transform: scale(0.96);
+  transition: transform 0.2s;
+}
+
+.indice-destacado {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--azul-claro);
 }
 
 @media (prefers-reduced-motion: reduce) {

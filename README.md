@@ -15,13 +15,15 @@ este prototipo es ficticio.
   - `pictogramas.ts`: flecha y pictograma de cada paso.
   - `validar.ts`: comprobaciones de los datos de un hospital.
 
-- `server/`: servidor del prototipo (Node, sin dependencias): pacientes de prueba,
-  cambios de consulta, avisos de ayuda, tramos cerrados y eventos en directo (SSE).
+- `server/`: servidor del prototipo (Node, sin dependencias): API y eventos en directo
+  (SSE) sobre el almacén en memoria de `shared/almacen.ts` (pacientes de prueba,
+  cambios de consulta, avisos de ayuda y tramos cerrados).
 - `pantalla/`: app de la pantalla de orientación (Vite + Preact), lienzo fijo de 1920×1080.
   - `Kiosco.tsx`: máquina de estados (reposo, tarjeta SIP, cambio de consulta, ruta, ayuda, avisos).
   - `Estados.tsx`: pantallas de reposo, buscar un lugar, cambio de consulta, ayuda y avisos.
   - `Panel.tsx`: panel de simulación y consola del personal.
   - `Plano.tsx`: plano completo para presentaciones.
+  - `Demo.tsx`: demo automática con guion y subtítulos (`?vista=demo`).
   - `modelo/`: modelo 3D del quiosco con Three.js (`?vista=modelo`), a escala real, con
     persona en silla de ruedas y de pie, cotas de altura y la interfaz real en la pantalla.
   - `PantallaRuta.tsx`: estado "Ruta" (destino, pasos con flecha y pictograma, mapa, botones).
@@ -39,7 +41,16 @@ npm run servidor  # API en http://localhost:3001 (otra terminal)
 npm run pantalla  # http://localhost:5173: índice con panel, pantallas y plano
 ```
 
-### Demo
+### Demo que se reproduce sola (para presentar)
+
+`npm run pantalla` y abre http://localhost:5173/?vista=demo. No necesita el servidor:
+usa la misma lógica en memoria dentro del navegador. 12 pasos (unos 2 minutos) con
+subtítulos para el público y un registro de «lo que pasa por detrás»:
+tarjeta SIP en tres pantallas, cambio de consulta mientras sube en el ascensor,
+petición de ayuda y respuesta del personal, ascensor averiado y otro paciente en
+valenciano. Botones: reproducir/pausa, siguiente paso, reiniciar y quitar la voz.
+
+### Demo manual
 
 1. Abre el panel (`?vista=panel`) y, desde él, una o varias pantallas.
 2. En el panel, «Leer tarjeta» en P0-01 para el paciente `10000001` (silla de ruedas).

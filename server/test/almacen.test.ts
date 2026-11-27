@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hospitalFicticio, idTramo, type Evento } from '@orientacion/shared';
-import { Almacen } from '../src/almacen.ts';
+import { Almacen, hospitalFicticio, idTramo, type Evento } from '@orientacion/shared';
 
 const nuevo = () => {
   const a = new Almacen(hospitalFicticio, () => 1000);

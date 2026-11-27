@@ -12,9 +12,16 @@ import { useEffect, useRef } from 'preact/hooks';
 const ETIQUETA_VOZ: Record<Idioma, string> = { es: 'es-ES', va: 'ca-ES', en: 'en-GB' };
 
 let volumen = 0.8;
+let silenciado = false;
+
+/** Silencia o activa la voz (la demo permite quitarla). */
+export function silenciar(valor: boolean): void {
+  silenciado = valor;
+  if (valor) callar();
+}
 
 export function hablar(frases: string[], idioma: Idioma): void {
-  if (!('speechSynthesis' in window)) return;
+  if (silenciado || !('speechSynthesis' in window)) return;
   const sintesis = window.speechSynthesis;
   sintesis.cancel();
   const lang = ETIQUETA_VOZ[idioma];

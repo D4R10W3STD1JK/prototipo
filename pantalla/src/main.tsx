@@ -5,6 +5,7 @@
 //   ?vista=panel                        panel de simulación y consola del personal
 //   ?vista=plano                        plano completo, para presentaciones
 //   ?vista=modelo                       modelo 3D del quiosco (Three.js)
+//   ?vista=demo                         demo que se reproduce sola (sin servidor)
 //   ?pantalla=P0-02&destino=…&perfil=…  estado "Ruta" fijo, sin servidor
 // Sin parámetros se muestra un índice.
 
@@ -15,35 +16,17 @@ import {
   type Perfil,
 } from '@orientacion/shared';
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { PantallaRuta } from './PantallaRuta.tsx';
 import { Kiosco } from './Kiosco.tsx';
 import { Panel } from './Panel.tsx';
 import { Plano } from './Plano.tsx';
+import { Escenario } from './Escenario.tsx';
+import { Demo } from './Demo.tsx';
+import { usarBackendLocal } from './api.ts';
 import { Modelo3D } from './modelo/Modelo3D.tsx';
 import { ORDEN_IDIOMAS } from './textos-ui.ts';
 import './estilos.css';
-
-const ANCHO = 1920;
-const ALTO = 1080;
-
-/** Escala el lienzo de 1920×1080 (pantalla de 24") para que quepa en cualquier ventana. */
-function Escenario({ children }: { children: preact.ComponentChildren }) {
-  const calcular = () => Math.min(window.innerWidth / ANCHO, window.innerHeight / ALTO);
-  const [escala, setEscala] = useState(calcular);
-  useEffect(() => {
-    const alCambiar = () => setEscala(calcular());
-    window.addEventListener('resize', alCambiar);
-    return () => window.removeEventListener('resize', alCambiar);
-  }, []);
-  return (
-    <div class="marco">
-      <div class="escenario" style={{ transform: `scale(${escala})` }}>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 const planificador = new Planificador(hospitalFicticio);
 
@@ -57,6 +40,7 @@ function App() {
   if (q.get('vista') === 'plano') return <Plano />;
   if (q.get('vista') === 'panel') return <Panel />;
   if (q.get('vista') === 'modelo') return <Modelo3D />;
+  if (q.get('vista') === 'demo') return <Demo />;
   if (pantalla && !destino)
     return (
       <Escenario>
@@ -101,6 +85,12 @@ function Indice() {
   return (
     <main class="indice">
       <h1>Prototipo de pantallas de orientación</h1>
+      <p class="indice-destacado">
+        <a href="?vista=demo">
+          <strong>▶ Demo que se reproduce sola</strong>
+        </a>
+        : el recorrido completo con subtítulos, sin necesidad de servidor. Ideal para presentar.
+      </p>
       <h2>Demo en vivo (necesita el servidor: npm run servidor)</h2>
       <ul>
         <li>
@@ -146,5 +136,8 @@ function Indice() {
     </main>
   );
 }
+
+// La demo funciona sin servidor: usa la API en memoria del navegador.
+if (new URLSearchParams(location.search).get('vista') === 'demo') usarBackendLocal();
 
 render(<App />, document.getElementById('app')!);
