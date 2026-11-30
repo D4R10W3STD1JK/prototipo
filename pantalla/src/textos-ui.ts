@@ -9,7 +9,6 @@ export interface TextosUI {
   planta: (n: number) => string;
   repetir: string;
   idioma: string;
-  alMovil: string;
   ayuda: string;
   ustedEstaAqui: string;
   puntoInformacion: string;
@@ -46,7 +45,6 @@ export interface TextosUI {
   sinConexion: string;
   sinConexionQue: string;
   sigueAhi: string;
-  movilProximamente: string;
 }
 
 const nombre = (tabla: Record<Destino['tipo'], string>) => (d: Destino) =>
@@ -59,7 +57,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     planta: (n) => (n === 0 ? 'Planta baja' : `Planta ${n}`),
     repetir: 'Repetir',
     idioma: 'Idioma',
-    alMovil: 'Llevar al móvil',
     ayuda: 'Necesito ayuda',
     ustedEstaAqui: 'Usted está aquí',
     puntoInformacion: 'Punto',
@@ -93,7 +90,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     sinConexion: 'La pantalla no tiene conexión.',
     sinConexionQue: 'Pulse "Necesito ayuda" o pregunte al personal.',
     sigueAhi: '¿Sigue ahí? Toque la pantalla para continuar.',
-    movilProximamente: 'La app del móvil llegará en la siguiente fase del prototipo.',
   },
   va: {
     nombreIdioma: 'Valencià',
@@ -101,7 +97,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     planta: (n) => (n === 0 ? 'Planta baixa' : `Planta ${n}`),
     repetir: 'Repetir',
     idioma: 'Idioma',
-    alMovil: 'Portar al mòbil',
     ayuda: 'Necessite ajuda',
     ustedEstaAqui: 'Vosté està ací',
     puntoInformacion: 'Punt',
@@ -135,7 +130,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     sinConexion: 'La pantalla no té connexió.',
     sinConexionQue: 'Polse "Necessite ajuda" o pregunte al personal.',
     sigueAhi: 'Continua ací? Toque la pantalla per a continuar.',
-    movilProximamente: 'L’app del mòbil arribarà en la següent fase del prototip.',
   },
   en: {
     nombreIdioma: 'English',
@@ -143,7 +137,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     planta: (n) => (n === 0 ? 'Ground floor' : `Floor ${n}`),
     repetir: 'Repeat',
     idioma: 'Language',
-    alMovil: 'Send to phone',
     ayuda: 'I need help',
     ustedEstaAqui: 'You are here',
     puntoInformacion: 'Point',
@@ -177,7 +170,6 @@ export const textosUI: Record<Idioma, TextosUI> = {
     sinConexion: 'This screen is offline.',
     sinConexionQue: 'Press "I need help" or ask a member of staff.',
     sigueAhi: 'Are you still there? Touch the screen to continue.',
-    movilProximamente: 'The phone app will come in the next phase of the prototype.',
   },
 };
 

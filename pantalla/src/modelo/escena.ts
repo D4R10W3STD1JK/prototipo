@@ -18,8 +18,7 @@ import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRe
 /** Mandos físicos que se pueden pulsar en el modelo. */
 export type Mando =
   | 'repetir'
-  | 'anterior'
-  | 'siguiente'
+  | 'idioma'
   | 'aceptar'
   | 'volumen_menos'
   | 'volumen_mas'
@@ -108,11 +107,13 @@ export interface ControlEscena {
  *   hueco transparente justo donde va la imagen, así que se ve y se toca la
  *   interfaz de verdad, y lo que haya delante (personas, la tarjeta) la tapa.
  * @param alPulsar se llama al pulsar un mando físico del modelo.
+ * @param codigo identificador del punto que se ve en el tótem (P0-02…).
  */
 export function crearEscena(
   contenedor: HTMLElement,
   pantallaDom: HTMLElement,
   alPulsar: (m: Mando) => void,
+  codigo = 'P0-02',
 ): ControlEscena {
   const ancho = () => contenedor.clientWidth;
   const alto = () => contenedor.clientHeight;
@@ -227,23 +228,24 @@ export function crearEscena(
   const yMandos = M.repisaArriba;
   const zMandos = M.repisaDelante - 0.14;
 
-  // Teclado: 4 teclas + basculante de volumen (5 piezas) con braille.
+  // Teclado: 3 teclas + basculante de volumen (4 piezas) con braille.
+  // Aceptar solo sirve para cancelar una petición de ayuda.
   const teclas: { simbolo: string; texto: string; color: number }[] = [
     { simbolo: '↻', texto: 'REPETIR', color: COLOR.oscuro },
-    { simbolo: '◀', texto: 'ANTERIOR', color: COLOR.oscuro },
-    { simbolo: '▶', texto: 'SIGUIENTE', color: COLOR.oscuro },
+    { simbolo: '🌐', texto: 'IDIOMA', color: COLOR.oscuro },
     { simbolo: '●', texto: 'ACEPTAR', color: COLOR.verde },
     { simbolo: '− +', texto: 'VOLUMEN', color: COLOR.oscuro },
   ];
+  const VOLUMEN = teclas.length - 1;
   const pulsables = new Map<THREE.Object3D, Mando>();
-  const ACCIONES_TECLA: Mando[] = ['repetir', 'anterior', 'siguiente', 'aceptar', 'volumen_menos'];
+  const ACCIONES_TECLA: Mando[] = ['repetir', 'idioma', 'aceptar', 'volumen_menos'];
   const teclado = new THREE.Group();
-  const placa = caja(0.27, 0.012, 0.1, material(0x9aa1aa, 0.35, 0.8), 0.006);
+  const placa = caja(0.22, 0.012, 0.1, material(0x9aa1aa, 0.35, 0.8), 0.006);
   placa.position.set(0, 0.006, 0);
   teclado.add(placa);
   teclas.forEach((t, i) => {
-    const ancho = i === 4 ? 0.06 : 0.042;
-    const x = -0.105 + i * 0.05 + (i === 4 ? 0.008 : 0);
+    const ancho = i === VOLUMEN ? 0.06 : 0.042;
+    const x = -0.08 + i * 0.05 + (i === VOLUMEN ? 0.008 : 0);
     const tex = texturaTexto((ctx, w, h) => {
       ctx.fillStyle = `#${t.color.toString(16).padStart(6, '0')}`;
       ctx.fillRect(0, 0, w, h);
@@ -253,7 +255,7 @@ export function crearEscena(
       ctx.fillText(t.simbolo, w / 2, h * 0.58);
       ctx.font = 'bold 30px system-ui, sans-serif';
       ctx.fillText(t.texto, w / 2, h * 0.9);
-    }, i === 4 ? 360 : 256, 256);
+    }, i === VOLUMEN ? 360 : 256, 256);
     const mats = [matOscuro, matOscuro, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }), matOscuro, matOscuro, matOscuro];
     const tecla = new THREE.Mesh(new THREE.BoxGeometry(ancho, 0.012, 0.042), mats);
     tecla.position.set(x, 0.018, -0.012);
@@ -527,10 +529,21 @@ export function crearEscena(
       ctx.font = `bold ${h * 0.55}px Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.fillText('i', h / 2, h * 0.7);
+      // Código centrado en el hueco a la derecha de la «i», con margen, y
+      // reduciendo la letra si no cabe (antes se cortaba por la derecha).
+      const izquierda = h * 0.95;
+      const hueco = w - izquierda - h * 0.12;
+      let tamano = h * 0.42;
+      ctx.font = `bold ${tamano}px system-ui, sans-serif`;
+      const medida = ctx.measureText(codigo).width;
+      if (medida > hueco) {
+        tamano *= hueco / medida;
+        ctx.font = `bold ${tamano}px system-ui, sans-serif`;
+      }
       ctx.fillStyle = '#fff';
-      ctx.textAlign = 'left';
-      ctx.font = `bold ${h * 0.42}px system-ui, sans-serif`;
-      ctx.fillText('P0-02', h * 1.05, h * 0.66);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(codigo, izquierda + hueco / 2, h / 2);
     },
     1024,
     512,

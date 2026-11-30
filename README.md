@@ -70,7 +70,7 @@ ellos no suena nada y no hay ningún error. La demo avisa si el navegador no tie
 5. Marca «Ascensor A averiado» y vuelve a leer la tarjeta: no hay camino sin escaleras.
 
 Teclado de la pantalla (simula las 6 teclas con relieve y el lector): dígitos + Intro =
-tarjeta SIP · R repetir · ← → moverse · Intro aceptar · + − volumen · H ayuda ·
+tarjeta SIP · R repetir · I idioma · Intro aceptar (cancelar la ayuda) · + − volumen · H ayuda ·
 Esc retirar la tarjeta. Algunos navegadores no dejan hablar hasta que se pulsa algo:
 en ese caso, pulsa «Repetir».
 

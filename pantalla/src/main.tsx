@@ -63,7 +63,6 @@ function App() {
         idioma={idioma}
         onCambiarIdioma={siguienteIdioma}
         onAyuda={() => alert('Estado "Ayuda": se construye en un paso posterior.')}
-        onMovil={() => alert('QR para el móvil: se construye en un paso posterior.')}
       />
     </Escenario>
   );
@@ -106,7 +105,7 @@ function Indice() {
         ))}
       </ul>
       <p class="indice-teclas">
-        Teclado de la pantalla: dígitos + Intro = tarjeta SIP · R repetir · ← → moverse · Intro aceptar · + − volumen
+        Teclado de la pantalla: dígitos + Intro = tarjeta SIP · R repetir · I idioma · Intro aceptar (cancelar la ayuda) · + − volumen
         · H ayuda · Esc retirar la tarjeta.
       </p>
       <h2>Para presentaciones</h2>

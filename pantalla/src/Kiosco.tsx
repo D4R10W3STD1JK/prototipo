@@ -7,8 +7,9 @@
 //
 // Teclado físico (6 teclas + lector) simulado con el del ordenador:
 //   dígitos + Intro = lectura de la tarjeta SIP (el lector escribe como un teclado)
-//   R repetir · ← → moverse entre botones · Intro aceptar · + − volumen
-//   H ayuda · Esc retirar la tarjeta (volver al reposo)
+//   R repetir · I idioma (pasa al siguiente) · + − volumen · H ayuda
+//   Intro aceptar: solo sirve para decir «ya no necesito ayuda»
+//   Esc retirar la tarjeta (volver al reposo)
 
 import {
   esSipValida,
@@ -59,9 +60,10 @@ export function Kiosco({
   const [cerrados, setCerrados] = useState<string[]>([]);
   const [sinEscaleras, setSinEscaleras] = useState(false);
   const [inactivo, setInactivo] = useState(0);
-  const [aviso, setAviso] = useState<string | null>(null);
   const estadoRef = useRef(estado);
   estadoRef.current = estado;
+  const idiomaRef = useRef(idioma);
+  idiomaRef.current = idioma;
 
   const planificador = useMemo(() => {
     const p = new Planificador(H);
@@ -75,7 +77,6 @@ export function Kiosco({
 
   const irA = (e: Estado) => {
     callar();
-    setAviso(null);
     setEstado(e);
   };
   // Al volver al reposo se olvida todo lo de la persona anterior, también el idioma.
@@ -119,6 +120,21 @@ export function Kiosco({
     irA(volverA.tipo === 'aviso' ? { tipo: 'reposo' } : volverA);
   }
 
+  /** Idioma elegido en el reposo: se confirma en voz alta en ese idioma. */
+  function elegirIdioma(i: Idioma) {
+    setIdioma(i);
+    hablar([textosUI[i].nombreIdioma], i);
+  }
+
+  /** Botón o tecla Idioma: pasa al siguiente idioma, en cualquier estado. */
+  function siguienteIdioma() {
+    const i = ORDEN_IDIOMAS[(ORDEN_IDIOMAS.indexOf(idiomaRef.current) + 1) % ORDEN_IDIOMAS.length]!;
+    // En la ruta la pantalla vuelve a leer los pasos en el idioma nuevo;
+    // en el resto de estados se confirma diciendo el nombre del idioma.
+    if (estadoRef.current.tipo === 'ruta') cambiarIdioma(i);
+    else elegirIdioma(i);
+  }
+
   function cambiarIdioma(i: Idioma) {
     setIdioma(i);
     // El idioma queda asociado al ticket: las siguientes pantallas ya lo usan.
@@ -156,29 +172,31 @@ export function Kiosco({
         l.ultimo = ahora;
         return;
       }
-      if (ev.key === 'Enter' && l.digitos.length > 0) {
-        ev.preventDefault();
-        const sip = l.digitos;
+      if (ev.key === 'Enter') {
+        // Dígitos recientes: es el lector de tarjetas.
+        const sip = ahora - l.ultimo <= PAUSA_LECTOR_MS ? l.digitos : '';
         l.digitos = '';
-        if (estadoRef.current.tipo !== 'ayuda') identificar(sip);
+        if (sip) {
+          ev.preventDefault();
+          if (estadoRef.current.tipo !== 'ayuda') identificar(sip);
+          return;
+        }
+        // Tecla Aceptar: su única función es «ya no necesito ayuda». Un Intro
+        // real sobre un control ajeno a la pantalla (panel del modelo 3D) es de él.
+        const foco = document.activeElement;
+        const ajeno = ev.isTrusted && foco && foco !== document.body && !foco.closest('.escenario');
+        if (estadoRef.current.tipo === 'ayuda' && !ajeno) {
+          ev.preventDefault();
+          cancelarAyuda();
+        }
         return;
       }
       if (ev.key === 'Escape') return reposo();
       if (ev.key === 'h' || ev.key === 'H') return void pedirAyuda();
+      if (ev.key === 'i' || ev.key === 'I') return siguienteIdioma();
       if (ev.key === '+' || ev.key === '-') {
         const v = cambiarVolumen(ev.key === '+' ? 0.1 : -0.1);
         hablar([`${Math.round(v * 100)} %`], idioma);
-        return;
-      }
-      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-        // Navegación con las teclas físicas: marcar visiblemente el botón elegido.
-        document.body.classList.add('navegacion-teclado');
-        const botones = [...document.querySelectorAll<HTMLButtonElement>('.escenario button')];
-        if (botones.length === 0) return;
-        const i = botones.indexOf(document.activeElement as HTMLButtonElement);
-        const siguiente = ev.key === 'ArrowRight' ? i + 1 : i - 1;
-        botones.at(((siguiente % botones.length) + botones.length) % botones.length)?.focus();
-        ev.preventDefault();
       }
     };
     window.addEventListener('keydown', tecla);
@@ -187,10 +205,7 @@ export function Kiosco({
 
   // --- Inactividad: avisa a los 30 s y vuelve al reposo a los 45 s ---------------
   useEffect(() => {
-    const tocar = () => {
-      setInactivo(0);
-      document.body.classList.remove('navegacion-teclado');
-    };
+    const tocar = () => setInactivo(0);
     window.addEventListener('pointerdown', tocar);
     const reloj = setInterval(() => setInactivo((s) => s + 1), 1000);
     return () => {
@@ -208,12 +223,11 @@ export function Kiosco({
 
   if (!pantalla) return <p class="error">Pantalla desconocida: {idPantalla}</p>;
   const comun = { hospital: H, pantalla, idioma };
-  const siguienteIdioma = () => cambiarIdioma(ORDEN_IDIOMAS[(ORDEN_IDIOMAS.indexOf(idioma) + 1) % ORDEN_IDIOMAS.length]!);
 
   let vista;
   switch (estado.tipo) {
     case 'reposo':
-      vista = <Reposo {...comun} onIdioma={setIdioma} onBuscar={() => irA({ tipo: 'buscar' })} onAyuda={pedirAyuda} />;
+      vista = <Reposo {...comun} onIdioma={elegirIdioma} onBuscar={() => irA({ tipo: 'buscar' })} onAyuda={pedirAyuda} />;
       break;
     case 'buscar':
       vista = (
@@ -252,7 +266,6 @@ export function Kiosco({
           idioma={idioma}
           onCambiarIdioma={siguienteIdioma}
           onAyuda={pedirAyuda}
-          onMovil={() => setAviso(textosUI[idioma].movilProximamente)}
         />
       ) : (
         <Aviso {...comun} motivo="sin_ruta" onVolver={reposo} onAyuda={pedirAyuda} />
@@ -271,9 +284,9 @@ export function Kiosco({
   return (
     <>
       {vista}
-      {(avisoInactividad || aviso) && (
-        <div class="superpuesto" role="alert" onClick={() => setAviso(null)}>
-          <p>{avisoInactividad ? textosUI[idioma].sigueAhi : aviso}</p>
+      {avisoInactividad && (
+        <div class="superpuesto" role="alert">
+          <p>{textosUI[idioma].sigueAhi}</p>
         </div>
       )}
     </>

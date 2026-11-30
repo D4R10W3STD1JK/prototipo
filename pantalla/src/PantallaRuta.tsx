@@ -22,12 +22,11 @@ interface Props {
   idioma: Idioma;
   onCambiarIdioma: () => void;
   onAyuda: () => void;
-  onMovil: () => void;
 }
 
 const esCierre = (p: Paso) => p.tipo === 'llegada' || p.tipo === 'siguiente_pantalla';
 
-export function PantallaRuta({ hospital, guia, idioma, onCambiarIdioma, onAyuda, onMovil }: Props) {
+export function PantallaRuta({ hospital, guia, idioma, onCambiarIdioma, onAyuda }: Props) {
   const t = textosUI[idioma];
   const nodoDestino = hospital.nodos.find((n) => n.id === guia.destino.nodo)!;
   const pantallaNodo = hospital.nodos.find((n) => n.id === guia.pantalla.nodo)!;
@@ -117,10 +116,6 @@ export function PantallaRuta({ hospital, guia, idioma, onCambiarIdioma, onAyuda,
           <IconoIdioma />
           {t.nombreIdioma}
         </button>
-        <button class="boton" onClick={onMovil}>
-          <IconoQR />
-          {t.alMovil}
-        </button>
         <button class="boton boton-ayuda" onClick={onAyuda}>
           <IconoAyuda />
           {t.ayuda}
@@ -190,13 +185,6 @@ export const IconoIdioma = () => (
   <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
     <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4" />
     <path d="M5 24 H43 M24 5 Q12 24 24 43 M24 5 Q36 24 24 43" fill="none" stroke="currentColor" stroke-width="3.5" />
-  </svg>
-);
-
-export const IconoQR = () => (
-  <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M4 4 H20 V20 H4 Z M28 4 H44 V20 H28 Z M4 28 H20 V44 H4 Z" fill="none" stroke="currentColor" stroke-width="4" />
-    <path d="M10 10 H14 V14 H10 Z M34 10 H38 V14 H34 Z M10 34 H14 V38 H10 Z M28 28 H34 V34 H28 Z M38 34 H44 V44 H34 V40 H38 Z" fill="currentColor" />
   </svg>
 );
 

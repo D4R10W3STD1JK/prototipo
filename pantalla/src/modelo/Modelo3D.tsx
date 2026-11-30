@@ -14,7 +14,9 @@ import { Kiosco } from '../Kiosco.tsx';
 import { textosUI } from '../textos-ui.ts';
 import type { ControlEscena, Mando, Persona, Vista } from './escena.ts';
 
-const PANTALLA = 'P0-02';
+// Punto que representa el modelo (?vista=modelo&pantalla=P1-01); por defecto, el vestíbulo.
+const pedida = new URLSearchParams(location.search).get('pantalla');
+const PANTALLA = H.pantallas.some((p) => p.id === pedida) ? pedida! : 'P0-02';
 const ID_ASCENSOR = idTramo(H.tramos.find((x) => x.tipo === 'ascensor')!);
 
 const PACIENTES = [
@@ -44,29 +46,18 @@ const PERSONAS: { id: Persona; nombre: string }[] = [
 /** Teclas del ordenador que simulan cada mando (ver Kiosco.tsx). */
 const TECLA: Partial<Record<Mando, string>> = {
   repetir: 'r',
-  anterior: 'ArrowLeft',
-  siguiente: 'ArrowRight',
+  idioma: 'i',
   volumen_menos: '-',
   volumen_mas: '+',
   ayuda: 'h',
+  aceptar: 'Enter',
 };
 
 const pulsarTecla = (key: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
-/** Tecla «Aceptar»: activa el botón seleccionado; si no hay ninguno, selecciona el primero. */
-function aceptar(pantalla: HTMLElement) {
-  const activo = document.activeElement;
-  if (activo instanceof HTMLButtonElement && pantalla.contains(activo)) activo.click();
-  else {
-    document.body.classList.add('navegacion-teclado');
-    pantalla.querySelector('button')?.focus();
-  }
-}
-
 export function Modelo3D() {
   const lienzo = useRef<HTMLDivElement>(null);
   const control = useRef<ControlEscena | null>(null);
-  const pantallaRef = useRef<HTMLElement | null>(null);
   const [cargando, setCargando] = useState(true);
   const [persona, setPersona] = useState<Persona>('ninguna');
   const [etiquetas, setEtiquetas] = useState(false);
@@ -93,7 +84,6 @@ export function Modelo3D() {
 
   function alPulsar(m: Mando) {
     if (m === 'tarjeta') return void tarjeta(!estadoTarjeta.current.dentro);
-    if (m === 'aceptar') return pantallaRef.current && aceptar(pantallaRef.current);
     const k = TECLA[m];
     if (k) pulsarTecla(k);
   }
@@ -102,7 +92,6 @@ export function Modelo3D() {
     // La interfaz real se monta en un elemento aparte que la escena coloca en 3D.
     const el = document.createElement('div');
     el.className = 'escenario pantalla-3d';
-    pantallaRef.current = el;
     // Como un lector motorizado: si la pantalla vuelve sola al reposo (aviso
     // resuelto, inactividad, tarjeta sin cita…), devuelve la tarjeta.
     const alCambiarEstado = (tipo: string) => {
@@ -119,7 +108,7 @@ export function Modelo3D() {
     let vivo = true;
     import('./escena.ts').then(({ crearEscena }) => {
       if (!vivo || !lienzo.current) return;
-      control.current = crearEscena(lienzo.current, el, alPulsar);
+      control.current = crearEscena(lienzo.current, el, alPulsar, PANTALLA);
       setCargando(false);
     });
     api.estado().then((e) => setAyudas(e.ayudas));

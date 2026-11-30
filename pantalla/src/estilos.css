@@ -289,8 +289,7 @@ body {
   font-size: 38px;
 }
 
-.boton:focus-visible,
-.navegacion-teclado .escenario button:focus {
+.boton:focus-visible {
   outline: 8px solid var(--foco);
   outline-offset: 4px;
 }
